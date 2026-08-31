@@ -5,111 +5,6 @@
 
 import { decorateBlock, loadBlock, loadSections } from '../aem.js';
 import { decorateMain } from '../decorate-main.js';
-import constants from '../constants.js';
-
-// =============================================================================
-// PERSONA (SESSION → BODY)
-// =============================================================================
-
-/**
- * Reads Samsung AI persona selection from `sessionStorage` (plain id or JSON with `personId`, `personaId`, or `id`).
- * @returns {string} Resolved persona id, or empty string.
- */
-export function getPersonaIdFromSessionStorage() {
-  let raw = '';
-  try {
-    raw = sessionStorage.getItem(constants.PERSONA_SESSION_STORAGE_KEY) || '';
-  } catch {
-    return '';
-  }
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  try {
-    const parsed = JSON.parse(trimmed);
-    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-      if (typeof parsed.personId === 'string' && parsed.personId.trim())
-        return parsed.personId.trim();
-      if (typeof parsed.personaId === 'string' && parsed.personaId.trim())
-        return parsed.personaId.trim();
-      if (typeof parsed.id === 'string' && parsed.id.trim()) return parsed.id.trim();
-      return '';
-    }
-  } catch {
-    /* not JSON — treat cell as plain id */
-  }
-  return trimmed;
-}
-
-/**
- * Reads Samsung AI persona selection from `sessionStorage` (plain id or JSON with `id`).
- * @returns {string} Resolved persona id, or empty string.
- */
-export function getPersonaProfileFromSessionStorage() {
-  let raw = '';
-  try {
-    raw = sessionStorage.getItem(constants.PERSONA_SESSION_STORAGE_KEY) || '';
-    return JSON.parse(raw);
-  } catch {
-    return null;
-  }
-}
-
-/**
- * Mirrors the current persona id onto `document.body` as `data-persona` (removed when absent).
- * Call early in `loadEager` so CSS or scripts can depend on it before blocks decorate.
- */
-export function syncPersonaIdToBody() {
-  const { body } = document;
-  if (!body) return;
-  const id = getPersonaIdFromSessionStorage();
-  if (id) body.setAttribute('data-persona', id);
-  else body.removeAttribute('data-persona');
-}
-
-/**
- * Writes persona selection to `sessionStorage` under {@link constants.PERSONA_SESSION_STORAGE_KEY}
- * (same key as Samsung AI). Use from any block that should align with persona-aware fragments and helpers.
- *
- * - **Object** — stored as JSON (string `personId`, `personaId`, or `id` for {@link getPersonaIdFromSessionStorage}).
- * - **String** — stored as plain text (legacy plain-id pill behavior).
- * - **Empty string / nullish** — removes the key.
- *
- * Always calls {@link syncPersonaIdToBody} after a successful write.
- *
- * @param {Record<string, unknown>|string|null|undefined} personaOrId
- */
-export function setPersonaInSession(personaOrId, customDescription = null) {
-  try {
-    if (personaOrId && typeof personaOrId === 'object' && !Array.isArray(personaOrId)) {
-      if (customDescription && !personaOrId.customDescription) {
-        personaOrId.customDescription = customDescription;
-      }
-
-      if (personaOrId.name && !personaOrId.persona) {
-        personaOrId.persona = personaOrId.name;
-      }
-
-      if (personaOrId.id && !personaOrId.personaId) {
-        personaOrId.personaId = personaOrId.id;
-      }
-    }
-
-    if (personaOrId == null) {
-      sessionStorage.removeItem(constants.PERSONA_SESSION_STORAGE_KEY);
-    } else if (typeof personaOrId === 'string') {
-      const v = personaOrId.trim();
-      if (v) sessionStorage.setItem(constants.PERSONA_SESSION_STORAGE_KEY, v);
-      else sessionStorage.removeItem(constants.PERSONA_SESSION_STORAGE_KEY);
-    } else if (typeof personaOrId === 'object' && !Array.isArray(personaOrId)) {
-      sessionStorage.setItem(constants.PERSONA_SESSION_STORAGE_KEY, JSON.stringify(personaOrId));
-    } else {
-      sessionStorage.removeItem(constants.PERSONA_SESSION_STORAGE_KEY);
-    }
-    syncPersonaIdToBody();
-  } catch {
-    /* quota / private mode */
-  }
-}
 
 // =============================================================================
 // ROW VALUE EXTRACTORS
@@ -428,7 +323,7 @@ export function createAdvancedBlockGrouper(options) {
 
     // Find all ungrouped blocks
     const ungroupedBlocks = document.querySelectorAll(
-      `${blockSelector}:not(.${containerClass} ${blockSelector})`
+      `${blockSelector}:not(.${containerClass} ${blockSelector})`,
     );
 
     // Track processed wrappers to avoid duplicate grouping
@@ -523,7 +418,7 @@ export function createBlockGrouper(options) {
   const groupBlocks = () => {
     // Find all block wrappers that aren't already grouped
     const allWrappers = document.querySelectorAll(
-      `${blockWrapperSelector}:not(.${containerClass} ${blockWrapperSelector})`
+      `${blockWrapperSelector}:not(.${containerClass} ${blockWrapperSelector})`,
     );
 
     allWrappers.forEach((wrapper) => {
@@ -662,7 +557,8 @@ export function slugifyDomId(raw) {
 }
 
 /**
- * @deprecated Do not use in new blocks. Set **`block.id`** from the author **`id`** field **as-is** when non-empty; otherwise leave unset. See **`19-bus-actionable-elements.mdc`**.
+ * @deprecated Do not use in new blocks. Set **`block.id`** from the author **`id`**
+ * field **as-is** when non-empty; otherwise leave unset. See **`19-bus-actionable-elements.mdc`**.
  * Assigns a unique `id` on the block root (author first row or generated).
  * @param {HTMLElement} block
  * @param {string} fallbackPrefix e.g. `hero`
@@ -687,7 +583,8 @@ export function ensureBlockElementId(block, fallbackPrefix, rawFromContent) {
 }
 
 /**
- * @deprecated Do not use in new blocks. Set **`element.id`** from the author only **as-is** when provided; otherwise leave unset. See **`19-bus-actionable-elements.mdc`**.
+ * @deprecated Do not use in new blocks. Set **`element.id`** from the author
+ * only **as-is** when provided; otherwise leave unset. See **`19-bus-actionable-elements.mdc`**.
  * Sets `element.id` from author input, or `fallbackId` if empty; ensures document uniqueness.
  * @param {HTMLElement} element
  * @param {string} authorRaw author-supplied option id (may be empty)
@@ -713,11 +610,12 @@ export function ensureUniqueElementId(element, authorRaw, fallbackId) {
 // =============================================================================
 
 /**
- * True when the page should behave as authoring / Universal Editor preview (not published delivery).
+ * True when the page should behave as authoring / Universal Editor preview (not published delivery)
  *
  * Checks, in order:
  * 1. **`window.hlx.authorMode`** — may be set by the host / Sidekick / tooling when present.
- * 2. **`document.body` has class `is-author-mode`** — set in `scripts/scripts.js` when the URL contains
+ * 2. **`document.body` has class `is-author-mode`** — set in `scripts/scripts.js`
+ * when the URL contains
  *    `adobeaemcloud` (same signal used by e.g. `blocks/magic/magic.js`).
  *
  * @returns {boolean}
@@ -746,7 +644,8 @@ export function isNestedBlockRowElement(el) {
   if (!el || el.nodeType !== 1) return false;
   if (el.classList.contains('block')) return true;
   if ([...el.classList].some((c) => c.startsWith('eds-block-'))) return true;
-  /** Magic `createBlock` `markup` slots — preserved through `removeNonBlockChildRows` / `buildMagicDom`. */
+  /** Magic `createBlock` `markup` slots — preserved through
+   * `removeNonBlockChildRows` / `buildMagicDom`. */
   if (el.classList.contains('magic-programmatic-markup')) return true;
   if (el.classList.contains('block-child-wrapper') && el.querySelector(':scope > .block')) {
     return true;
@@ -755,7 +654,8 @@ export function isNestedBlockRowElement(el) {
 }
 
 /**
- * Removes only direct children that are **not** nested block rows (see {@link isNestedBlockRowElement}).
+ * Removes only direct children that are **not** nested block rows
+ * (see {@link isNestedBlockRowElement}).
  * Preserves nested child blocks so `decorate` / `loadBlock` output survives rebuild.
  *
  * @param {Element|null} block
@@ -892,7 +792,8 @@ export function franklinBlockRow(innerHtml = '') {
  *
  * @param {HTMLElement} root
  * @param {string} html
- * @param {string} [fragmentBasePath] Path without `.plain.html`, e.g. `/fragments/foo` (leading `/` required for rewrite)
+ * @param {string} [fragmentBasePath] Path without `.plain.html`,
+ * e.g. `/fragments/foo` (leading `/` required for rewrite)
  */
 export function setRootInnerHtmlAndResolveFragmentMediaPaths(root, html, fragmentBasePath = '') {
   if (!root) return;
@@ -927,9 +828,13 @@ export function wrapBlockMarkupForDecorateMain(blockMarkup) {
  * and `loadSections` like `loadFragment` in `blocks/fragment/fragment.js`.
  *
  * @param {string} blockName Block folder / `data-block-name` (e.g. `content`, `magic`).
- * @param {Record<string, unknown>} [options] Passed to the block’s `createBlock`. May include
- *   `fragmentBasePath` or `mediaBasePath` (site path starting with `/`, no `.plain.html`) for `./media_*` rewrite.
- * @param {string[]} [wrapperClasses] Class strings (each may contain multiple space-separated tokens) applied to the returned root `div`.
+ * @param {Record<string, unknown>} [options] Passed to the block’s
+ *  `createBlock`. May include
+ *   `fragmentBasePath` or `mediaBasePath` (site path starting with `/`, no `.plain.html`)
+ * for `./media_*` rewrite.
+ * @param {string[]} [wrapperClasses] Class strings
+ * (each may contain multiple space-separated tokens)
+ * applied to the returned root `div`.
  * @returns {Promise<HTMLDivElement>}
  */
 export async function createBlock(blockName, options = {}, wrapperClasses = []) {
