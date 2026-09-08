@@ -46,3 +46,10 @@
 .accordion .accordion-panel p:last-child {
   margin-bottom: 0;
 }
+
+/* Match WKND reference FAQ accordion typography */
+.accordion summary {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 0.95rem;
+}
