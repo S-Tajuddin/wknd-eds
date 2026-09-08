@@ -28,7 +28,7 @@
 }
 
 .accordion details[open] summary::after {
-  content: '\u2013';
+  content: '–';
 }
 
 .accordion .accordion-panel {
