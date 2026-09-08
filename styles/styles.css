@@ -431,8 +431,8 @@ main:has(h1#sign-in) h3#welcome-back {
 
 /* Field boxes: richtext strips .signin-field / inputs — style label paragraphs */
 main:has(h1#sign-in) .signin-field,
-main:has(h1#sign-in) h3#welcome-back + p,
-main:has(h1#sign-in) h3#welcome-back + p + p {
+main:has(h1#sign-in) h3#welcome-back + div,
+main:has(h1#sign-in) h3#welcome-back + div + div {
   display: block;
   width: 100%;
   max-width: 420px;
