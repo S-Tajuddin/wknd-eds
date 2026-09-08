@@ -430,8 +430,8 @@ main h1#faqs::after {
 
   main:has(h1#faqs) #need-more-help {
     grid-column: 2;
-    grid-row: 1;
-    margin-top: 2.5rem;
+    grid-row: 2;
+    margin-top: 0;
     padding-top: 1.25rem;
     border-top: 1px solid #d8d8d8;
     font-family: Georgia, 'Times New Roman', serif;
@@ -442,7 +442,7 @@ main h1#faqs::after {
 
   main:has(h1#faqs) #need-more-help + p {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 3;
     margin-top: 0.75rem;
     font-size: 0.95rem;
     line-height: 1.55;
