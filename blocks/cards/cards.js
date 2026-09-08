@@ -1,23 +1,26 @@
-import { createOptimizedPicture } from '../../scripts/aem.js';
-import { moveInstrumentation } from '../../scripts/scripts.js';
-
 export default function decorate(block) {
-  /* change to ul, li */
-  const ul = document.createElement('ul');
-  [...block.children].forEach((row) => {
-    const li = document.createElement('li');
-    moveInstrumentation(row, li);
-    while (row.firstElementChild) li.append(row.firstElementChild);
-    [...li.children].forEach((div) => {
-      if (div.children.length === 1 && div.querySelector('picture')) div.className = 'cards-card-image';
-      else div.className = 'cards-card-body';
-    });
-    ul.append(li);
+  const rows = [...block.querySelectorAll(':scope > div')];
+  const paths = [];
+  rows.forEach((row) => {
+    const m = (row.textContent || '').match(/\/content\/experience-fragments\/[^\s"']+/);
+    if (m) paths.push(m[0]);
   });
-  ul.querySelectorAll('picture > img').forEach((img) => {
-    const optimizedPic = createOptimizedPicture(img.src, img.alt, false, [{ width: '750' }]);
-    moveInstrumentation(img, optimizedPic.querySelector('img'));
-    img.closest('picture').replaceWith(optimizedPic);
+  if (!paths.length) {
+    paths.push(...(block.textContent.match(/\/content\/experience-fragments\/[^\s"']+/g) || []));
+  }
+  block.textContent = '';
+  paths.forEach((path) => {
+    const segs = path.split('/').filter(Boolean);
+    const slug = segs.length > 1 ? segs[segs.length - 2] : segs[0];
+    const name = slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    const card = document.createElement('div');
+    card.className = 'cards-card';
+    const title = document.createElement('h3');
+    title.textContent = name;
+    const ref = document.createElement('a');
+    ref.href = path;
+    ref.textContent = 'View profile';
+    card.append(title, ref);
+    block.append(card);
   });
-  block.replaceChildren(ul);
 }
