@@ -1,26 +1,71 @@
 export default function decorate(block) {
   const rows = [...block.querySelectorAll(':scope > div')];
-  const paths = [];
-  rows.forEach((row) => {
-    const m = (row.textContent || '').match(/\/content\/experience-fragments\/[^\s"']+/);
-    if (m) paths.push(m[0]);
-  });
-  if (!paths.length) {
-    paths.push(...(block.textContent.match(/\/content\/experience-fragments\/[^\s"']+/g) || []));
-  }
   block.textContent = '';
-  paths.forEach((path) => {
-    const segs = path.split('/').filter(Boolean);
-    const slug = segs.length > 1 ? segs[segs.length - 2] : segs[0];
-    const name = slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+
+  rows.forEach((row) => {
+    const pic = row.querySelector('picture') || row.querySelector('img');
+    const textContent = row.textContent || '';
+    const m = textContent.match(/\/content\/experience-fragments\/[^\s"']+/);
+    const path = m ? m[0] : '';
+
+    let name = '';
+    let role = '';
+
+    const strong = row.querySelector('strong');
+    if (strong) {
+      name = strong.textContent.trim();
+    } else if (path) {
+      const segs = path.split('/').filter(Boolean);
+      const slug = segs.length > 1 ? segs[segs.length - 2] : segs[0];
+      name = slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+    }
+
+    const paragraphs = [...row.querySelectorAll('p')];
+    paragraphs.forEach((p) => {
+      const txt = p.textContent.trim();
+      if (txt.includes('|')) {
+        role = txt;
+      } else if (!txt.includes('http') && !txt.includes('/content/') && txt !== name && !role) {
+        role = txt;
+      }
+    });
+
     const card = document.createElement('div');
     card.className = 'cards-card';
-    const title = document.createElement('h3');
-    title.textContent = name;
-    const ref = document.createElement('a');
-    ref.href = path;
-    ref.textContent = 'View profile';
-    card.append(title, ref);
+
+    if (pic) {
+      const imgWrapper = document.createElement('div');
+      imgWrapper.className = 'cards-card-image';
+      imgWrapper.append(pic);
+      card.append(imgWrapper);
+    }
+
+    const body = document.createElement('div');
+    body.className = 'cards-card-body';
+
+    if (name) {
+      const title = document.createElement('h3');
+      title.className = 'cards-card-title';
+      title.textContent = name;
+      body.append(title);
+    }
+
+    if (role) {
+      const roleEl = document.createElement('p');
+      roleEl.className = 'cards-card-role';
+      roleEl.textContent = role;
+      body.append(roleEl);
+    }
+
+    if (path) {
+      const ref = document.createElement('a');
+      ref.className = 'cards-card-link';
+      ref.href = path;
+      ref.textContent = 'View profile →';
+      body.append(ref);
+    }
+
+    card.append(body);
     block.append(card);
   });
 }
