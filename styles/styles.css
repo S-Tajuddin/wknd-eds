@@ -323,3 +323,43 @@ main .section.highlight {
   margin: 0;
   padding: 40px 0;
 }
+
+
+/* WKND Parity Headings & Typography */
+main h1#about-us {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 700;
+  color: #202020;
+  margin: 2.5rem 0 1rem;
+  letter-spacing: -0.02em;
+}
+
+main h2#our-contributors {
+  position: relative;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 700;
+  color: #202020;
+  margin: 3rem 0 1rem;
+  padding-bottom: 0.75rem;
+}
+
+main h2#our-contributors::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 50px;
+  height: 4px;
+  background-color: #ffea00;
+  border-radius: 2px;
+}
+
+main p[data-richtext-component="text"] i {
+  font-style: italic;
+  font-size: 1.125rem;
+  line-height: 1.7;
+  color: #555555;
+  display: block;
+  margin-bottom: 2rem;
+  max-width: 850px;
+}
