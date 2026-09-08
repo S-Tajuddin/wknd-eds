@@ -1,0 +1,63 @@
+.accordion details {
+  border-bottom: 1px solid #dadada;
+}
+
+.accordion details:first-of-type {
+  border-top: 1px solid #dadada;
+}
+
+.accordion summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem .25rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 1rem;
+  color: #202020;
+}
+
+.accordion summary::-webkit-details-marker {
+  display: none;
+}
+
+.accordion summary::after {
+  content: '+';
+  flex: 0 0 auto;
+  font-size: 1.75rem;
+  font-weight: 300;
+  line-height: 1;
+  color: #202020;
+  transition: transform .2s ease;
+}
+
+.accordion details[open] summary::after {
+  content: '−';
+}
+
+.accordion summary:hover {
+  color: #0d66d0;
+}
+
+.accordion .accordion-question {
+  margin: 0;
+}
+
+.accordion .accordion-question h2,
+.accordion .accordion-question h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.accordion .accordion-answer {
+  padding: 0 .25rem 1.25rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: #4a4a4a;
+}
+
+.accordion .accordion-answer p {
+  margin: 0 0 .75rem;
+}
