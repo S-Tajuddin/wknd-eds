@@ -1,0 +1,59 @@
+/* Autonomous parity fix for block: cards-wrapper */
+.cards-wrapper {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 32px 24px;
+}
+
+.cards-wrapper > div {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cards-wrapper img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 8px;
+}
+
+.cards-wrapper h1, .cards-wrapper h2, .cards-wrapper h3 {
+  margin: 0 0 12px 0;
+  color: var(--text-color, #1a1a1a);
+  font-family: var(--heading-font-family, inherit);
+  line-height: 1.25;
+}
+
+.cards-wrapper p {
+  margin: 0 0 16px 0;
+  line-height: 1.6;
+  color: var(--body-color, #4a4a4a);
+}
+
+.cards-wrapper a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  background-color: var(--link-color, #0265dc);
+  color: #ffffff;
+  text-decoration: none;
+  border-radius: 4px;
+  font-weight: 600;
+  transition: background-color 0.2s ease;
+}
+
+.cards-wrapper a.button:hover {
+  background-color: var(--link-hover-color, #0050b3);
+}
+
+@media (min-width: 768px) {
+  .cards-wrapper > div {
+    flex-direction: row;
+    align-items: center;
+  }
+}
