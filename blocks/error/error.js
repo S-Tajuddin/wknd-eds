@@ -1,12 +1,16 @@
 /**
- * Decorate error block
+ * Decorate block: error
+ * Autonomous repair for DOM parity & functional interactivity
  * @param {Element} block
  */
 export default function decorate(block) {
   if (!block) return;
-  const h1 = block.querySelector('h1') || document.querySelector('main h1');
-  if (h1 && !h1.classList.contains('error-title')) {
-    h1.classList.add('error-title');
+  const row = block.querySelector(':scope > div');
+  if (row) {
+    row.classList.add('error-content');
+    const cols = [...row.children];
+    if (cols[0]) cols[0].classList.add('error-body');
+    if (cols[1]) cols[1].classList.add('error-image');
   }
   const buttons = block.querySelectorAll('a');
   buttons.forEach((btn) => btn.classList.add('button'));
