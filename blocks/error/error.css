@@ -1,81 +1,34 @@
-/* Autonomous parity styling for block: error */
-.error {
+/* Autonomous parity fix for error layout */
+.error, main .error-wrapper {
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
-  min-height: 60vh;
-  padding: 40px 24px;
+  justify-content: center;
+  text-align: center;
+  min-height: 50vh;
+  padding: 64px 24px;
   box-sizing: border-box;
 }
 
-.error > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 40px;
-  max-width: 1200px;
-  width: 100%;
-}
-
-.error .error-body,
-.error > div > div:first-child {
-  flex: 1;
-  text-align: left;
-}
-
-.error h1, .error h2 {
-  font-size: 3.5rem;
-  font-weight: 700;
-  margin: 0 0 16px 0;
+.error h1 {
+  font-size: 3rem;
+  margin-bottom: 16px;
   color: var(--text-color, #202020);
-  line-height: 1.1;
 }
 
 .error p {
   font-size: 1.25rem;
-  line-height: 1.6;
+  max-width: 600px;
+  margin: 0 auto 32px auto;
   color: var(--body-color, #505050);
-  margin: 0 0 24px 0;
-  max-width: 500px;
 }
 
 .error a.button {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
   padding: 12px 28px;
   background-color: var(--link-color, #eb1000);
   color: #ffffff;
-  text-decoration: none;
   border-radius: 4px;
+  text-decoration: none;
   font-weight: 600;
-  font-size: 1rem;
-  transition: background-color 0.2s ease;
-}
-
-.error a.button:hover {
-  background-color: #c70d00;
-}
-
-.error .error-image,
-.error > div > div:last-child {
-  flex: 1;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.error img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-}
-
-@media (min-width: 768px) {
-  .error > div {
-    flex-direction: row;
-    justify-content: space-between;
-  }
 }
